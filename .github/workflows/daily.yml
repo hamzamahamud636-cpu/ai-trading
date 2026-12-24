@@ -1,0 +1,22 @@
+name: Hamza AI maalinle
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "12 5 * * 1-5"
+    - cron: "12 6-19 * * 1-5"
+permissions:
+  contents: read
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python daily.py
+        env:
+          OPENING: ${{ github.event.schedule == '12 5 * * 1-5' }}
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
