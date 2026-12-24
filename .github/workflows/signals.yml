@@ -1,0 +1,33 @@
+name: Hamza AI signals
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 22 * * *"
+    - cron: "0 2 * * *"
+    - cron: "0 4 * * *"
+    - cron: "0 14 * * *"
+    - cron: "0 16 * * *"
+    - cron: "0 18 * * *"
+permissions:
+  contents: write
+concurrency: hamza-signals
+jobs:
+  signals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python main.py once
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - name: Keydi signals.csv
+        run: |
+          [ -f signals.csv ] || exit 0
+          git config user.name hamza-bot
+          git config user.email bot@users.noreply.github.com
+          git add signals.csv
+          git diff --cached --quiet || (git commit -m "signals log" && git pull --rebase && git push)
